@@ -1,0 +1,568 @@
+[
+  {
+    "id": "kujo.patchbrief.changes.summarize",
+    "title": "Summarize working-tree changes",
+    "profiles": [
+      "review"
+    ],
+    "tool": "kujo_execute",
+    "product": {
+      "repository": "ability",
+      "revision": "13106032028d1f89645352b64d48f45b2cecaffe",
+      "path": "packs/repository_review/runtime.kujo"
+    }
+  },
+  {
+    "id": "kujo.changebucket.changes.measure",
+    "title": "Measure working-tree changes",
+    "profiles": [
+      "review"
+    ],
+    "tool": "kujo_execute",
+    "product": {
+      "repository": "ability",
+      "revision": "13106032028d1f89645352b64d48f45b2cecaffe",
+      "path": "packs/repository_review/runtime.kujo"
+    }
+  },
+  {
+    "id": "kujo.shipcheck.repository.scan",
+    "title": "Scan release readiness",
+    "profiles": [
+      "ship"
+    ],
+    "tool": "kujo_execute",
+    "product": {
+      "repository": "ability",
+      "revision": "13106032028d1f89645352b64d48f45b2cecaffe",
+      "path": "packs/repository_review/runtime.kujo"
+    }
+  },
+  {
+    "id": "kujo.spec.contract.validate",
+    "title": "Validate a Spec JSON contract",
+    "profiles": [
+      "essentials"
+    ],
+    "tool": "kujo_validate",
+    "product": {
+      "repository": "spec",
+      "revision": "cd548f629dfdb59089217955dc0f4fa9ce9abf72",
+      "path": "src/validate.kujo"
+    }
+  },
+  {
+    "id": "kujo.dispatch.workflow.validate",
+    "title": "Validate Dispatch workflow routing",
+    "profiles": [
+      "build"
+    ],
+    "tool": "kujo_validate",
+    "product": {
+      "repository": "dispatch",
+      "revision": "43a29a107dd6c646d55d0261672bbc84e9266fc5",
+      "path": "src/workflows/loader.kujo"
+    }
+  },
+  {
+    "id": "kujo.workcell.definition.validate",
+    "title": "Validate a Workcell definition",
+    "profiles": [
+      "build"
+    ],
+    "tool": "kujo_validate",
+    "product": {
+      "repository": "workcell",
+      "revision": "727c27f7e7b6cf991ddcbce6935e6061b73ab322",
+      "path": "src/domain/definition.kujo"
+    }
+  },
+  {
+    "id": "kujo.workcell.definition.inspect",
+    "title": "Inspect a Workcell definition",
+    "profiles": [
+      "build"
+    ],
+    "tool": "kujo_validate",
+    "product": {
+      "repository": "workcell",
+      "revision": "727c27f7e7b6cf991ddcbce6935e6061b73ab322",
+      "path": "src/domain/definition.kujo"
+    }
+  },
+  {
+    "id": "kujo.gemini.eval.inline",
+    "title": "Evaluate inline JSON checks",
+    "profiles": [
+      "review"
+    ],
+    "tool": "kujo_validate",
+    "product": {
+      "repository": "eval",
+      "revision": "aadd932ed46a6a78eb4d5ee51bddc46ebe0ed9d2",
+      "path": "src/checks.kujo"
+    }
+  },
+  {
+    "id": "kujo.gemini.mcp.manifest.validate-inline",
+    "title": "Validate an inline MCP manifest",
+    "profiles": [
+      "review"
+    ],
+    "tool": "kujo_validate",
+    "product": {
+      "repository": "mcp",
+      "revision": "0a9c18f0ab902936b3363853fa45f6384c24316f",
+      "path": "src/make/schemas.kujo"
+    }
+  },
+  {
+    "id": "kujo.dossier.records.validate",
+    "title": "Validate a Dossier record shape",
+    "profiles": [
+      "review"
+    ],
+    "tool": "kujo_validate",
+    "product": {
+      "repository": "dossier",
+      "revision": "f825c5861375232e49b988cb67fb456149f0317b",
+      "path": "src/domain.kujo"
+    }
+  },
+  {
+    "id": "kujo.versionseal.records.validate",
+    "title": "Validate a VersionSeal record shape",
+    "profiles": [
+      "ship"
+    ],
+    "tool": "kujo_validate",
+    "product": {
+      "repository": "versionseal",
+      "revision": "8883067b751a72004200acbd22d9a021c5bb779d",
+      "path": "src/domain.kujo"
+    }
+  },
+  {
+    "id": "kujo.redact.document.scan",
+    "title": "Scan inline text with Redact",
+    "profiles": [
+      "review"
+    ],
+    "tool": "kujo_validate",
+    "product": {
+      "repository": "redact",
+      "revision": "8bb7a0c251a82044320b42654e22a5371b76a9f6",
+      "path": "src/detect.kujo"
+    }
+  },
+  {
+    "id": "kujo.redact.document.sanitize",
+    "title": "Sanitize inline text with Redact",
+    "profiles": [
+      "review"
+    ],
+    "tool": "kujo_validate",
+    "product": {
+      "repository": "redact",
+      "revision": "8bb7a0c251a82044320b42654e22a5371b76a9f6",
+      "path": "src/transform.kujo"
+    }
+  },
+  {
+    "id": "kujo.fence.architecture.check",
+    "title": "Check repository architecture with Fence",
+    "profiles": [
+      "review"
+    ],
+    "tool": "kujo_execute",
+    "product": {
+      "repository": "fence",
+      "revision": "d3173049b5365af975624fddd48e943d39738c75",
+      "path": "fence.kujo"
+    }
+  },
+  {
+    "id": "kujo.concord.artifacts.scan",
+    "title": "Scan repository artifact drift with Concord",
+    "profiles": [
+      "review"
+    ],
+    "tool": "kujo_execute",
+    "product": {
+      "repository": "concord",
+      "revision": "f8812e7f00f55e4d1d3f46e70d902bce89ec7be7",
+      "path": "concord.kujo"
+    }
+  },
+  {
+    "id": "kujo.gemini.runledger.runs.count",
+    "title": "Count recent RunLedger records",
+    "profiles": [
+      "review"
+    ],
+    "tool": "kujo_execute",
+    "product": {
+      "repository": "runledger",
+      "revision": "ab0ec5d2edb7ffd913f48d092aa6fc17cab58d13",
+      "path": "runledger.kujo"
+    }
+  },
+  {
+    "id": "kujo.gemini.runledger.runs.list",
+    "title": "List bounded workspace RunLedger identifiers",
+    "profiles": [
+      "review"
+    ],
+    "tool": "kujo_execute",
+    "product": {
+      "repository": "runledger",
+      "revision": "ab0ec5d2edb7ffd913f48d092aa6fc17cab58d13",
+      "path": "src/storage.kujo"
+    }
+  },
+  {
+    "id": "kujo.gemini.runledger.run.inspect",
+    "title": "Inspect recorded RunLedger status and usage by exact ID",
+    "profiles": [
+      "review"
+    ],
+    "tool": "kujo_execute",
+    "product": {
+      "repository": "runledger",
+      "revision": "ab0ec5d2edb7ffd913f48d092aa6fc17cab58d13",
+      "path": "src/record.kujo"
+    }
+  },
+  {
+    "id": "kujo.dispatch.workflow.run",
+    "title": "Run an approved offline Dispatch workflow",
+    "profiles": [
+      "build"
+    ],
+    "tool": "kujo_isolated",
+    "product": {
+      "repository": "dispatch",
+      "revision": "43a29a107dd6c646d55d0261672bbc84e9266fc5",
+      "path": "src/core/runner.kujo"
+    }
+  },
+  {
+    "id": "kujo.dispatch.run.inspect",
+    "title": "Verify local Dispatch run evidence",
+    "profiles": [
+      "build"
+    ],
+    "tool": "kujo_workflow_status",
+    "product": {
+      "repository": "dispatch",
+      "revision": "43a29a107dd6c646d55d0261672bbc84e9266fc5",
+      "path": "src/core/state.kujo"
+    }
+  },
+  {
+    "id": "kujo.mcp.repository.profile",
+    "title": "Profile a repository with canonical MCP",
+    "profiles": [
+      "review"
+    ],
+    "tool": "kujo_execute",
+    "product": {
+      "repository": "mcp",
+      "revision": "0a9c18f0ab902936b3363853fa45f6384c24316f",
+      "path": "packs/mcp_core/runtime.kujo"
+    }
+  },
+  {
+    "id": "kujo.gemini.muzzle.workflows.count",
+    "title": "Count configured Muzzle workflows",
+    "profiles": [
+      "build"
+    ],
+    "tool": "kujo_execute",
+    "product": {
+      "repository": "muzzle",
+      "revision": "2d508d338537a25f000170c8bb4dc10ef3d75aeb",
+      "path": "muzzle.kujo"
+    }
+  },
+  {
+    "id": "kujo.gemini.packwrite.pack.validate",
+    "title": "Validate the workspace PackWrite execution pack",
+    "profiles": [
+      "review"
+    ],
+    "tool": "kujo_execute",
+    "product": {
+      "repository": "packwrite",
+      "revision": "b8467535c74263abc59fd3f48028b67d42cd7e68",
+      "path": "packwrite.kujo"
+    }
+  },
+  {
+    "id": "kujo.gemini.workcell.evidence.verify",
+    "title": "Verify Workcell run manifest and receipt integrity",
+    "profiles": [
+      "review"
+    ],
+    "tool": "kujo_execute",
+    "product": {
+      "repository": "workcell",
+      "revision": "727c27f7e7b6cf991ddcbce6935e6061b73ab322",
+      "path": "src/cli/cli.kujo"
+    }
+  },
+  {
+    "id": "kujo.agents.handoff.validate",
+    "title": "Validate a canonical Kujo handoff",
+    "profiles": [
+      "review",
+      "build"
+    ],
+    "tool": "kujo_validate",
+    "product": {
+      "repository": "kujo-agents",
+      "revision": "b45fb845ad3b8a7c757ebeef800a5bd13fd6d1d4",
+      "path": "schemas/handoff.schema.json"
+    }
+  },
+  {
+    "id": "kujo.agents.payload.validate",
+    "title": "Validate input or output against a canonical Kujo agent contract",
+    "profiles": [
+      "review",
+      "build"
+    ],
+    "tool": "kujo_validate",
+    "product": {
+      "repository": "kujo-agents",
+      "revision": "b45fb845ad3b8a7c757ebeef800a5bd13fd6d1d4",
+      "path": "agent-registry.json"
+    }
+  },
+  {
+    "id": "kujo.mcp.manifest.validate",
+    "title": "Validate the workspace’s generated MCP manifest",
+    "profiles": [
+      "review"
+    ],
+    "tool": "kujo_execute",
+    "product": {
+      "repository": "mcp",
+      "revision": "0a9c18f0ab902936b3363853fa45f6384c24316f",
+      "path": "packs/mcp_core/runtime.kujo"
+    }
+  },
+  {
+    "id": "kujo.foreman.verification.plan",
+    "title": "Plan repository checks with Foreman",
+    "profiles": [
+      "review",
+      "ship"
+    ],
+    "tool": "kujo_execute",
+    "product": {
+      "repository": "kujo-foreman",
+      "revision": "f7544c1fabd2e08ebcf858f3915a251fc52ee48f",
+      "path": "src/engine.kujo"
+    }
+  },
+  {
+    "id": "kujo.ssg.content.list",
+    "title": "List SSG source content",
+    "profiles": [
+      "build",
+      "ship"
+    ],
+    "tool": "kujo_ssg",
+    "product": {
+      "repository": "ssg",
+      "revision": "e165dbc1b596ea759a2b9c2ff0b9ca988c333eea",
+      "path": "scripts/ability-inspect.py"
+    }
+  },
+  {
+    "id": "kujo.ssg.content.validate",
+    "title": "Validate SSG source content",
+    "profiles": [
+      "build",
+      "ship"
+    ],
+    "tool": "kujo_ssg",
+    "product": {
+      "repository": "ssg",
+      "revision": "e165dbc1b596ea759a2b9c2ff0b9ca988c333eea",
+      "path": "scripts/ability-inspect.py"
+    }
+  },
+  {
+    "id": "kujo.ssg.output.inspect",
+    "title": "Inspect generated SSG output",
+    "profiles": [
+      "build",
+      "ship"
+    ],
+    "tool": "kujo_ssg",
+    "product": {
+      "repository": "ssg",
+      "revision": "e165dbc1b596ea759a2b9c2ff0b9ca988c333eea",
+      "path": "scripts/ability-inspect.py"
+    }
+  },
+  {
+    "id": "kujo.ssg.output.compare",
+    "title": "Compare generated SSG outputs",
+    "profiles": [
+      "build",
+      "ship"
+    ],
+    "tool": "kujo_ssg",
+    "product": {
+      "repository": "ssg",
+      "revision": "e165dbc1b596ea759a2b9c2ff0b9ca988c333eea",
+      "path": "scripts/ability-inspect.py"
+    }
+  },
+  {
+    "id": "kujo.ssg.deployment.readiness",
+    "title": "Check generated SSG site readiness",
+    "profiles": [
+      "build",
+      "ship"
+    ],
+    "tool": "kujo_ssg",
+    "product": {
+      "repository": "ssg",
+      "revision": "e165dbc1b596ea759a2b9c2ff0b9ca988c333eea",
+      "path": "scripts/ability-inspect.py"
+    }
+  },
+  {
+    "id": "kujo.ssg.site.validate",
+    "title": "Validate generated SSG pages",
+    "profiles": [
+      "build",
+      "ship"
+    ],
+    "tool": "kujo_ssg",
+    "product": {
+      "repository": "ssg",
+      "revision": "e165dbc1b596ea759a2b9c2ff0b9ca988c333eea",
+      "path": "scripts/validate-generated-output.sh"
+    }
+  },
+  {
+    "id": "kujo.ssg.site.inspect",
+    "title": "Inspect an SSG site",
+    "profiles": [
+      "build",
+      "ship"
+    ],
+    "tool": "kujo_ssg",
+    "product": {
+      "repository": "ssg",
+      "revision": "e165dbc1b596ea759a2b9c2ff0b9ca988c333eea",
+      "path": "abilities/runtime.kujo"
+    }
+  },
+  {
+    "id": "kujo.ssg.artifact.export",
+    "title": "Export an SSG artifact",
+    "profiles": [
+      "build",
+      "ship"
+    ],
+    "tool": "kujo_ssg",
+    "product": {
+      "repository": "ssg",
+      "revision": "e165dbc1b596ea759a2b9c2ff0b9ca988c333eea",
+      "path": "scripts/ability-inspect.py"
+    }
+  },
+  {
+    "id": "kujo.foreman.release.judge",
+    "title": "Judge a supplied Foreman run document",
+    "profiles": [
+      "review",
+      "ship"
+    ],
+    "tool": "kujo_validate",
+    "product": {
+      "repository": "kujo-foreman",
+      "revision": "f7544c1fabd2e08ebcf858f3915a251fc52ee48f",
+      "path": "src/judge.kujo"
+    }
+  },
+  {
+    "id": "kujo.foreman.change.analyze",
+    "title": "Analyze a change between two Git commits",
+    "profiles": [
+      "review"
+    ],
+    "tool": "kujo_execute",
+    "product": {
+      "repository": "kujo-foreman",
+      "revision": "f7544c1fabd2e08ebcf858f3915a251fc52ee48f",
+      "path": "src/engine.kujo"
+    }
+  },
+  {
+    "id": "kujo.foreman.verification.execute",
+    "title": "Execute an approved Foreman check in Workcell",
+    "profiles": [
+      "build",
+      "ship"
+    ],
+    "tool": "kujo_isolated",
+    "terminal": "isolated-run",
+    "product": {
+      "repository": "kujo-foreman",
+      "revision": "f7544c1fabd2e08ebcf858f3915a251fc52ee48f",
+      "path": "src/engine.kujo"
+    }
+  },
+  {
+    "id": "kujo.foreman.repair.apply-bounded",
+    "title": "Apply a Foreman repair to a disposable worktree",
+    "profiles": [
+      "build",
+      "ship"
+    ],
+    "tool": "kujo_isolated",
+    "terminal": "isolated-run",
+    "product": {
+      "repository": "kujo-foreman",
+      "revision": "f7544c1fabd2e08ebcf858f3915a251fc52ee48f",
+      "path": "src/repair.kujo"
+    }
+  },
+  {
+    "id": "kujo.ssg.site.build",
+    "title": "Build an approved site in Workcell",
+    "profiles": [
+      "build",
+      "ship"
+    ],
+    "tool": "kujo_isolated",
+    "terminal": "isolated-run",
+    "product": {
+      "repository": "ssg",
+      "revision": "e165dbc1b596ea759a2b9c2ff0b9ca988c333eea",
+      "path": "build.kujo"
+    }
+  },
+  {
+    "id": "kujo.ssg.site.build-shards",
+    "title": "Build an approved site in Workcell shards",
+    "profiles": [
+      "build",
+      "ship"
+    ],
+    "tool": "kujo_isolated",
+    "terminal": "isolated-run",
+    "product": {
+      "repository": "ssg",
+      "revision": "e165dbc1b596ea759a2b9c2ff0b9ca988c333eea",
+      "path": "scripts/build-parallel.sh"
+    }
+  }
+]

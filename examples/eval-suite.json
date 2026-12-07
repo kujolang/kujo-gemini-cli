@@ -1,0 +1,16 @@
+{
+  "name": "kujo-gemini-release-evidence",
+  "path_policy_profile": "ci-restricted",
+  "allowed_paths": ["gate.json"],
+  "tests": [
+    {
+      "name": "verification receipt proves the artifact check passed",
+      "check": "json_value_equals",
+      "params": {
+        "path": "gate.json",
+        "json_path": "receipt.verification",
+        "expected": "passed"
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+from src.model import validate_run
+from src.judge import decide
+
+try {
+    req := parse_json(read_stdin(16384))
+    subject := parse_json(req["input"]["document"])
+    if type(subject) != "dict" || has_key(subject, "run") == 0 {
+        print("KUJO_GEMINI_RESULT " + to_json({"ok": false, "code": "invalid_input", "message": "Supply the Foreman run in a JSON object."}))
+    } else {
+        run := subject["run"]
+        checked := validate_run(run)
+        if !checked["ok"] {
+            print("KUJO_GEMINI_RESULT " + to_json({"ok": false, "code": "invalid_input", "message": "The Foreman run contract was rejected."}))
+        } else {
+            judgment := decide(run)
+            print("KUJO_GEMINI_RESULT " + to_json({"ok": true, "source_revision": req["revision"], "judgment": judgment,
+                "evidence_origin": "caller_supplied", "document_sha256": sha256(req["input"]["document"])}))
+        }
+    }
+} except err {
+    print("KUJO_GEMINI_RESULT " + to_json({"ok": false, "code": "invalid_input", "message": "Supply a valid Foreman run document."}))
+}

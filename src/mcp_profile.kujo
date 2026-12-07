@@ -1,0 +1,32 @@
+from packs.mcp_core.runtime import create_mcp_core_ability_registry_for_project, mcp_core_policy, execute_mcp_core_ability
+from src.registry import list_ability_definitions
+
+func run(req) {
+    operation := req["operation"]
+    input := {}
+    if operation == "kujo.mcp.manifest.validate" {
+        input = {"manifest": "mcp.manifest.json"}
+    } else if operation != "kujo.mcp.repository.profile" {return {"ok": false}}
+    created := create_mcp_core_ability_registry_for_project(req["source"], req["workspace"])
+    if !created["ok"] {return {"ok": false}}
+    registry := created["registry"]
+    for candidate in list_ability_definitions(registry, "sdk") {
+        definition := candidate["definition"]
+        if definition["id"] == operation {
+            id := uuid_v4()
+            invocation := {"schema": "kujo.ability.invocation/v1", "invocation_id": id,
+                "ability_id": definition["id"], "ability_version": definition["version"],
+                "definition_digest": candidate["digest"], "input": input, "surface": "sdk",
+                "request_id": id, "trace_id": id,
+                "principal": {"type": "workload", "id": "kujo-gemini-cli", "tenant_id": "local", "claims": {}},
+                "idempotency_key": "", "approval": {}, "metadata": {}}
+            result := execute_mcp_core_ability(registry, invocation, {"policy": mcp_core_policy,
+                "audit_required": false})
+            if !result["ok"] {return {"ok": false}}
+            return {"ok": true, "result": result["receipt"]["result"], "canonical_receipt_id": result["receipt"]["receipt_id"]}
+        }
+    }
+    return {"ok": false}
+}
+
+try {print(to_json(run(parse_json(read_stdin(16384)))))} except e {print(to_json({"ok": false}))}

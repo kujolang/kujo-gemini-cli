@@ -1,0 +1,21 @@
+from abilities.runtime import create_ssg_ability_registry, make_ssg_ability_invocation, execute_ssg_ability, ssg_ability_policy
+from src.registry import list_ability_definitions
+
+func run(req) {
+    created := create_ssg_ability_registry(req["workspace"], req["runtime"])
+    if !created["ok"] {return {"ok": false}}
+    registry := created["registry"]
+    for item in list_ability_definitions(registry, "sdk") {
+        def := item["definition"]
+        if def["id"] == "kujo.ssg.site.inspect" {
+            invocation := make_ssg_ability_invocation(def, {}, uuid_v4(), "")
+            invocation["definition_digest"] = item["digest"]
+            result := execute_ssg_ability(registry, invocation, {"policy": ssg_ability_policy, "audit_required": false})
+            if !result["ok"] {return {"ok": false}}
+            return {"ok": true, "result": result["receipt"]["result"], "receipt_id": result["receipt"]["receipt_id"]}
+        }
+    }
+    return {"ok": false}
+}
+
+try {print(to_json(run(parse_json(read_stdin(16384)))))} except err {print(to_json({"ok": false}))}

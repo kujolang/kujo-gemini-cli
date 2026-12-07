@@ -1,0 +1,12 @@
+{
+  "name": "kujo-gemini-cli",
+  "version": "0.9.2",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test tests/extension.test.mjs",
+    "check": "node --check src/host.mjs && node --check src/review.mjs && kujo check src/core.kujo"
+  }
+}

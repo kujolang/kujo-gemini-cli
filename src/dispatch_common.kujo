@@ -1,0 +1,7 @@
+export func failure(code, message) {
+    return {"ok": false, "code": code, "message": message}
+}
+export func value(record, key, fallback) {
+    if has_key(record, key) {return record[key]}
+    return fallback
+}

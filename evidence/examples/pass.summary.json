@@ -1,0 +1,16 @@
+{
+  "stage": "pass",
+  "receipt_id": "d68b5c65ba52224a95e0799719fc97eee3c2e73c4131c5237f8a6910b4e832ca",
+  "eval": {
+    "mode": "standard",
+    "reason": "assessment completed",
+    "verdict": "pass"
+  },
+  "shipcheck": {
+    "failed_errors": 0,
+    "gate_passed": 1,
+    "passed": 16,
+    "total_checks": 16,
+    "warnings": 0
+  }
+}

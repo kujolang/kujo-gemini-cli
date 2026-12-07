@@ -1,0 +1,413 @@
+from factory_manifest import verify_factory_manifest
+
+func optional(object, key, fallback) {
+    if has_key(object, key) == 1 {return object[key]}
+    return fallback
+}
+
+func load(root, relative, bytes) {
+    return parse_json(read_file_beneath(root, relative, bytes))
+}
+
+func failure(code, message) {
+    return {"ok": false, "code": code, "message": message}
+}
+
+func valid_digest(value) {
+    return type(value) == "string" && regex_match(value, "^[0-9a-f]{64}$")
+}
+
+func valid_path(value) {
+    if type(value) != "string" || len(value) > 240 {return false}
+    if regex_match(value, "^[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$") == false {return false}
+    for segment in split(value, "/") {
+        if segment == "node_modules" || segment == "__pycache__" {return false}
+    }
+    return true
+}
+
+func check_definition() {
+    return {
+        "id": "kujo.gemini.artifact.verify", "kind": "integration", "title": "Verify a workspace text artifact against an approved SHA-256",
+        "owner": "kujo-gemini-cli", "profiles": ["essentials", "review", "build", "ship", "full", "custom"],
+        "status": "operator_authorization_required", "permissions": ["workspace artifact read", "private receipt write"],
+        "input_schema": {"type": "object", "additionalProperties": false},
+        "output_schema": {"type": "object", "required": ["ok"], "properties": {
+            "ok": {"type": "boolean"}, "receipt_id": {"type": "string"}, "receipt": {"type": "object"},
+            "code": {"type": "string"}, "message": {"type": "string"}
+        }}
+    }
+}
+
+func find(rows, id) {
+    for row in rows {
+        if row["id"] == id {return row}
+    }
+    return {}
+}
+
+func discover(root, input, review_ids) {
+    query := to_lower(optional(input, "query", ""))
+    kind := optional(input, "kind", "")
+    profile := optional(input, "profile", "")
+    limit := optional(input, "limit", 12)
+    offset := optional(input, "offset", 0)
+    groups := []
+    if kind != "ability" {groups = push(groups, load(root, "catalog/references.json", 500000))}
+    if kind == "" || kind == "ability" {groups = push(groups, load(root, "catalog/abilities.json", 1500000)["abilities"])}
+    if kind == "" || kind == "integration" {groups = push(groups, [check_definition()])}
+    matches := []
+    count := 0
+    for rows in groups {
+        for row in rows {
+            if kind != "" && row["kind"] != kind {continue}
+            if profile != "" && !contains(row["profiles"], profile) {continue}
+            if query != "" && contains(to_lower(row["id"] + " " + row["title"] + " " + row["owner"]), query) != 1 {continue}
+            if count >= offset && len(matches) < limit {
+                mode := "reference"
+                if row["id"] == "kujo.gemini.artifact.verify" || row["kind"] == "factory" || contains(review_ids, row["id"]) {mode = "operator_authorized"}
+                matches = push(matches, {"id": row["id"], "kind": row["kind"], "title": row["title"], "mode": mode})
+            }
+            count = count + 1
+        }
+    }
+    next := null
+    if offset + len(matches) < count {next = offset + len(matches)}
+    return {"ok": true, "matches": matches, "total": count, "next_offset": next}
+}
+
+func inspect(root, id, review_ids) {
+    row := {}
+    if id == "kujo.gemini.artifact.verify" {
+        row = check_definition()
+    } else {
+        row = find(load(root, "catalog/references.json", 500000), id)
+    }
+    if len(row) == 0 {
+        row = find(load(root, "catalog/abilities.json", 1500000)["abilities"], id)
+    }
+    if len(row) == 0 {return failure("capability_unknown", "Use kujo_discover to find the exact ID.")}
+    if row["id"] == "kujo.gemini.eval.inline" {
+        row["contract"] = {"tool": "kujo_validate", "scope": "inline JSON value and shape checks"}
+    }
+    if row["kind"] == "agent" {
+        row["registry_entry"] = find(load(root, "catalog/agents.json", 180000)["agents"], id)
+        row["contract"] = load(root, "catalog/agent-contracts.json", 1500000)[id]
+    }
+    mode := "reference"
+    if row["id"] == "kujo.gemini.artifact.verify" || row["kind"] == "factory" || contains(review_ids, row["id"]) {mode = "operator_authorized"}
+    if has_key(row, "native") {
+        row["gemini_binding"] = row["native"]["tool"]
+    }
+    if row["kind"] == "factory" {row["gemini_binding"] = "kujo_factory_verify"}
+    return {"ok": true, "mode": mode, "capability": row}
+}
+
+func validate_agent_document(req) {
+    input := req["input"]
+    root := req["extension"]
+    document := input["document"]
+    id := input["id"]
+    schema := {}
+    agent_id := optional(input, "agent_id", "")
+    action := optional(input, "action", "")
+    if id == "kujo.agents.handoff.validate" {
+        if agent_id != "" || action != "" {return failure("invalid_input", "A handoff check accepts only the document.")}
+        schema = load(root, "catalog/handoff-schema.json", 16000)
+    } else {
+        if agent_id == "" || (action != "input" && action != "output") {
+            return failure("invalid_input", "Select an exact agent ID and either input or output.")
+        }
+        contracts := load(root, "catalog/agent-contracts.json", 1500000)
+        if has_key(contracts, agent_id) == 0 {return failure("capability_unknown", "Select an agent from kujo_discover.")}
+        schema = contracts[agent_id][action + "_schema"]
+    }
+    parsed := null
+    try {parsed = parse_json(document)} except err {return failure("invalid_json_document", "Provide a valid JSON document.")}
+    try {
+        verdict := json_schema_validate(parsed, schema)
+        return {"ok": true, "validation": {"valid": verdict["valid"], "operation": id, "agent_id": agent_id,
+            "document_sha256": sha256(document), "checks_executed": false}}
+    } except err {
+        return failure("validator_unconfirmed", "The Kujo runtime could not evaluate the pinned schema.")
+    }
+}
+
+func evidence(state, workspace_id, id) {
+    if valid_digest(id) == false {return failure("invalid_input", "Expected a lowercase SHA-256 receipt ID.")}
+    try {
+        bytes := read_file_beneath(state, "receipts/" + workspace_id + "/" + id + ".json", 16384)
+        if sha256(bytes) != id {return failure("evidence_integrity", "Receipt checksum failed.")}
+        receipt := parse_json(bytes)
+        if (receipt["schema"] != "kujo.gemini.verification/v1" && receipt["schema"] != "kujo.gemini.repository-review/v1" && receipt["schema"] != "kujo.gemini.factory-evidence/v1" && receipt["schema"] != "kujo.gemini.product-receipt/v1") || receipt["workspace_id"] != workspace_id {
+            return failure("evidence_integrity", "Receipt belongs to a different workspace or schema.")
+        }
+        if receipt["schema"] == "kujo.gemini.repository-review/v1" {
+            canonical := receipt["canonical_receipt_sha256"]
+            if valid_digest(canonical) == false {
+                return failure("evidence_integrity", "Canonical receipt reference is invalid.")
+            }
+            try {
+                original := read_file_beneath(state, "reviews/" + workspace_id + "/canonical/" + canonical + ".json", 1048576)
+                if sha256(original) != canonical || parse_json(original)["receipt_id"] != receipt["canonical_receipt_id"] {
+                    return failure("evidence_integrity", "Canonical receipt checksum or identity failed.")
+                }
+            } except error {
+                return failure("canonical_evidence_unavailable", "Canonical review evidence is unavailable.")
+            }
+        }
+        return {"ok": true, "receipt_id": id, "receipt": receipt}
+    } except error {return failure("receipt_unavailable", "No accessible receipt matches that ID in this workspace.")}
+}
+
+func get_binding(req) {
+    state := req["state"]
+    workspace_id := req["workspace_id"]
+    binding := {}
+    try {
+        binding = load(state, "bindings/" + workspace_id + ".json", 4096)
+    } except error {
+        return failure("approval_required", "Authorize this check from the operator terminal before running it.")
+    }
+    if binding["schema"] != "kujo.gemini.authorization/v1" || binding["workspace_id"] != workspace_id ||
+        valid_path(binding["artifact"]) == false || valid_digest(binding["expected_sha256"]) == false {
+        return failure("authorization_invalid", "Recreate the authorization from the operator terminal.")
+    }
+    binding_digest := sha256(to_json(binding))
+    if req["binding_digest"] != null && req["binding_digest"] != binding_digest {
+        return failure("authorization_changed", "Authorization changed while Gemini was running.")
+    }
+    return {"ok": true, "binding": binding, "digest": binding_digest}
+}
+
+func git_revision(root) {
+    try {
+        head := trim(read_file_beneath(root, ".git/HEAD", 512))
+        if regex_match(head, "^ref: refs/heads/[A-Za-z0-9_./-]+$") {
+            path := replace(head, "ref: ", "")
+            if contains(path, "..") == 1 {return null}
+            head = trim(read_file_beneath(root, ".git/" + path, 512))
+        }
+        if regex_match(head, "^([0-9a-f]{40}|[0-9a-f]{64})$") {return head}
+    } except error {}
+    return null
+}
+
+func verify(req) {
+    admitted := get_binding(req)
+    if admitted["ok"] == false {return admitted}
+    binding := admitted["binding"]
+    state := req["state"]
+    workspace_id := req["workspace_id"]
+    started := current_timestamp()
+    digest := null
+    executed := "error"
+    verification := "not_run"
+    try {
+        content := read_binary_file_beneath(req["workspace"], binding["artifact"], 1048576)
+        digest = sha256(content)
+        executed = "completed"
+        verification = "failed"
+        if digest == binding["expected_sha256"] {verification = "passed"}
+    } except error {}
+    result := {
+        "schema": "kujo.gemini.verification/v1", "check_id": "kujo.gemini.artifact.verify",
+        "workspace_id": workspace_id, "run_id": uuid_v4(), "approval": "operator_bound",
+        "authorization_sha256": admitted["digest"], "verification": verification, "execution": executed,
+        "agent": req["agent"], "implementation": "not_assessed", "release_readiness": "not_assessed",
+        "artifact_path": binding["artifact"], "source_revision": git_revision(req["workspace"]),
+        "expected_sha256": binding["expected_sha256"], "observed_sha256": digest,
+        "started_ms": started, "duration_ms": current_timestamp() - started
+    }
+    if has_key(req, "replayed_receipt_id") {result["replayed_receipt_id"] = req["replayed_receipt_id"]}
+    bytes := to_json(result)
+    id := sha256(bytes)
+    try {
+        if write_file_atomic_beneath(state, "receipts/" + workspace_id + "/" + id + ".json", bytes, false) == true {
+            return {"ok": true, "receipt_id": id, "receipt": result}
+        }
+    } except error {}
+    return failure("evidence_write_failed", "Verification evidence could not be retained.")
+}
+
+func authorize(req) {
+    input := req["input"]
+    if valid_path(input["artifact"]) == false || valid_digest(input["expected_sha256"]) == false {
+        return failure("invalid_input", "Use a workspace-relative non-hidden path and a lowercase SHA-256.")
+    }
+    workspace_id := req["workspace_id"]
+    binding := {
+        "schema": "kujo.gemini.authorization/v1", "workspace_id": workspace_id,
+        "artifact": input["artifact"], "expected_sha256": input["expected_sha256"]
+    }
+    if write_file_atomic_beneath(req["state"], "bindings/" + workspace_id + ".json", to_json(binding), true) == true {
+        return {"ok": true, "workspace_id": workspace_id, "authorization_sha256": sha256(to_json(binding))}
+    }
+    return failure("authorization_write_failed", "Check ownership and permissions on the state directory.")
+}
+
+func observe_session(req) {
+    admitted := get_binding(req)
+    if admitted["ok"] == false {return admitted}
+    input := req["input"]
+    session_id := optional(input, "session_id", "")
+    timestamp := optional(input, "timestamp", "")
+    event := optional(input, "hook_event_name", "")
+    if type(session_id) != "string" || regex_match(session_id, "^[A-Za-z0-9_-]{1,128}$") == false ||
+        type(timestamp) != "string" || regex_match(timestamp, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]{8,20}Z$") == false {
+        return failure("invalid_observation", "Session identity or timestamp is invalid.")
+    }
+    detail := ""
+    if event == "SessionStart" {
+        detail = optional(input, "source", "")
+        if detail != "startup" && detail != "resume" && detail != "clear" {
+            return failure("invalid_observation", "Unsupported session start source.")
+        }
+    } else if event == "SessionEnd" {
+        detail = optional(input, "reason", "")
+        if detail != "exit" && detail != "clear" && detail != "logout" && detail != "prompt_input_exit" && detail != "other" {
+            return failure("invalid_observation", "Unsupported session end reason.")
+        }
+    } else {
+        return failure("invalid_observation", "Unsupported lifecycle event.")
+    }
+    bytes := to_json({
+        "schema": "kujo.gemini.session-observation/v1", "workspace_id": req["workspace_id"],
+        "session_id": session_id, "event": event, "detail": detail, "timestamp": timestamp
+    })
+    id := sha256(bytes)
+    path := "observations/" + req["workspace_id"] + "/" + id + ".json"
+    try {
+        if write_file_atomic_beneath(req["state"], path, bytes, false) == true {
+            return {"ok": true}
+        }
+    } except error {}
+    try {
+        if read_file_beneath(req["state"], path, 4096) == bytes {return {"ok": true}}
+    } except error {}
+    return failure("observation_unavailable", "The session observation could not be retained.")
+}
+
+func replay(req) {
+    previous := evidence(req["state"], req["workspace_id"], req["input"]["id"])
+    if previous["ok"] == false {return previous}
+    receipt := previous["receipt"]
+    if receipt["schema"] != "kujo.gemini.verification/v1" {
+        return failure("replay_unsupported", "Only the deterministic artifact check can be replayed.")
+    }
+    req["binding_digest"] = receipt["authorization_sha256"]
+    req["replayed_receipt_id"] = previous["receipt_id"]
+    return verify(req)
+}
+
+func factory_check(req, retain) {
+    result := {}
+    try {
+        result = verify_factory_manifest(req["input"])
+    } except error {
+        result = failure("factory_export_unavailable", "The manifest or artifact could not be read safely.")
+    }
+    if retain == false || result["ok"] == false {return result}
+    result["schema"] = "kujo.gemini.factory-evidence/v1"
+    result["workspace_id"] = req["workspace_id"]
+    result["run_id"] = uuid_v4()
+    result["approval"] = "operator_bound_read_only"
+    raw := to_json(result)
+    id := sha256(raw)
+    if write_file_atomic_beneath(req["state"], "receipts/" + req["workspace_id"] + "/" + id + ".json", raw, false) {
+        return {"ok": true, "receipt_id": id, "receipt": result}
+    }
+    return failure("evidence_unavailable", "Factory evidence could not be retained.")
+}
+
+func workflow_status(req) {
+    id := req["input"]["run_id"]
+    if !regex_match(id, "^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$") {
+        return failure("invalid_input", "Use an exact Dispatch run ID.")
+    }
+    root := "workflows/" + req["workspace_id"] + "/" + id + "/"
+    for name in ["result.json", "admission.json"] {
+        raw := ""
+        try {raw = read_file_beneath(req["state"], root + name, 16384)} except error {continue}
+        try {
+            envelope := parse_json(raw)
+            if sha256(envelope["body"]) != envelope["sha256"] {
+                return failure("workflow_integrity", "The workflow evidence checksum failed.")
+            }
+            record := parse_json(envelope["body"])
+            if record["schema"] != "kujo.gemini.dispatch/v1" || record["workspace_sha256"] != req["workspace_id"] ||
+                record["run_id"] != id {
+                return failure("workflow_integrity", "The workflow evidence identity failed.")
+            }
+            if name == "result.json" {
+                if !contains(["completed", "failed", "cancelled", "rejected", "aborted"], record["status"]) {
+                    return failure("workflow_integrity", "The Dispatch result is not terminal.")
+                }
+                run := record["dispatch_run_id"]
+                if !regex_match(run, "^run-[0-9]{13}-[0-9]{4}$") {
+                    return failure("workflow_integrity", "The Dispatch evidence identity failed.")
+                }
+                for artifact in ["state.json", "trace.json"] {
+                    expected := record["dispatch_artifacts"][artifact]
+                    observed := sha256_file_beneath(req["state"], root + run + "/" + artifact, 1048576)
+                    if observed["sha256"] != expected["sha256"] || observed["bytes"] != expected["bytes"] {
+                        return failure("workflow_integrity", "A retained Dispatch artifact changed.")
+                    }
+                }
+            }
+            return {"ok": true, "evidence": record, "sha256": envelope["sha256"], "completion_confirmed": name == "result.json"}
+        } except error {return failure("workflow_integrity", "The workflow evidence could not be verified.")}
+    }
+    return failure("workflow_unavailable", "No retained Dispatch evidence for this workspace and run.")
+}
+
+func retain_product(req) {
+    input := req["input"]
+    receipt := {
+        "schema": "kujo.gemini.product-receipt/v1", "workspace_id": req["workspace_id"],
+        "run_id": uuid_v4(), "ability_id": input["id"], "source_revision": input["source_revision"],
+        "summary": input["summary"], "tool_exit_code": input["tool_exit_code"],
+        "output_sha256": input["output_sha256"], "approval": "operator_bound_read_only"
+    }
+    raw := to_json(receipt)
+    id := sha256(raw)
+    if write_file_atomic_beneath(req["state"], "receipts/" + req["workspace_id"] + "/" + id + ".json", raw, false) {
+        return {"ok": true, "receipt_id": id, "receipt": receipt}
+    }
+    return failure("evidence_unavailable", "The local product receipt could not be retained.")
+}
+
+func dispatch(req) {
+    op := req["operation"]
+    input := req["input"]
+    root := req["extension"]
+    if op == "retain_product" {return retain_product(req)}
+    if op == "validate_agent_document" {return validate_agent_document(req)}
+    if op == "kujo_replay" {return replay(req)}
+    if op == "kujo_workflow_status" {return workflow_status(req)}
+    if op == "factory-preflight" {return factory_check(req, false)}
+    if op == "kujo_factory_verify" {return factory_check(req, true)}
+    if op == "kujo_discover" {return discover(root, input, req["review_ids"])}
+    if op == "kujo_inspect" {return inspect(root, input["id"], req["review_ids"])}
+    if op == "kujo_receipts" {return evidence(req["state"], req["workspace_id"], input["id"])}
+    if op == "authorize" {return authorize(req)}
+    if op == "observe_session" {return observe_session(req)}
+    if op == "preflight" {
+        admitted := get_binding(req)
+        if admitted["ok"] == false {return admitted}
+        return {"ok": true, "authorization_sha256": admitted["digest"]}
+    }
+    if op == "kujo_execute" {
+        if input["id"] != "kujo.gemini.artifact.verify" {
+            return failure("binding_unavailable", "This capability requires its canonical Kujo execution and policy surface.")
+        }
+        return verify(req)
+    }
+    return failure("invalid_operation", "Unknown operation.")
+}
+
+try {
+    print(to_json(dispatch(parse_json(read_stdin(32768)))))
+} except error {
+    print(to_json(failure("runtime_error", "The local Kujo operation could not complete.")))
+}

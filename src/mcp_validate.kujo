@@ -1,0 +1,18 @@
+from validator_common import failure, request, value
+from validation import document, report
+from src.make.schemas import validate_manifest_contract
+
+func validate(req) {
+    parsed := document(req)
+    if !parsed["ok"] {return parsed}
+    manifest := parsed["value"]
+    if type(value(manifest, "server", null)) != "dict" {
+        return report(req, "mcp.manifest.validate-inline", "schema", 1, 0)
+    }
+    result := validate_manifest_contract(manifest)
+    return report(req, "mcp.manifest.validate-inline", "schema", len(result["errors"]), 0)
+}
+
+try {print("KUJO_GEMINI_RESULT " + to_json(validate(request())))} except err {
+    print("KUJO_GEMINI_RESULT " + to_json(failure("validator_unconfirmed", "MCP could not validate the inline manifest.")))
+}

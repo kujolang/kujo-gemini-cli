@@ -1,0 +1,2 @@
+state := parse_json(read_stdin(1048576))
+print(to_json({"run_id": state["run_id"], "status": state["status"]}))

@@ -1,0 +1,34 @@
+from src.engine import plan_verification, run_verification
+from src.repair import apply_repair, propose_repairs
+
+request := parse_json(read_file(".kujo-gemini-job/input.json"))
+if request["operation"] == "kujo.foreman.verification.execute" {
+    planned := plan_verification(".")
+    for check in planned["checks"] {
+        if check["id"] == request["input"]["check_id"] {
+            result := run_verification(".", check, "kujo")
+            print(to_json(result))
+            if result["status"] == "passed" {exit(0)}
+            exit(1)
+        }
+    }
+    print(to_json({"status": "blocked", "code": "unknown_foreman_check"}))
+    exit(2)
+}
+if request["operation"] == "kujo.foreman.repair.apply-bounded" {
+    proposal := request["input"]["proposal"]
+    existing := propose_repairs(".", [proposal["path"]])
+    for allowed in existing["proposals"] {
+        if allowed["path"] == proposal["path"] && allowed["expected_digest"] == proposal["expected_digest"] &&
+            allowed["find"] == proposal["find"] && allowed["replace"] == proposal["replace"] {
+            current := read_file(proposal["path"])
+            if len(split(current, allowed["find"])) > 121 {exit(2)}
+            result := apply_repair(".", allowed, {"max_repair_files": 1, "max_repair_lines": 120}, {})
+            print(to_json(result))
+            if result["ok"] {exit(0)}
+            exit(1)
+        }
+    }
+}
+print(to_json({"ok": false, "code": "unrecognized_foreman_proposal"}))
+exit(2)

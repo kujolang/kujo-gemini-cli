@@ -1,0 +1,84 @@
+from git_review import standalone
+
+from packs.repository_review.runtime import create_repository_review_registry, repository_review_policy
+from src.registry import list_ability_definitions
+from src.runtime import execute_ability
+
+func failure(code, message) {
+    return {"ok": false, "code": code, "message": message}
+}
+
+func audit_writer(req) {
+    return func(phase, invocation, payload) {
+        id := req["invocation"] + "-" + phase
+        record := {"event_id": id, "phase": phase, "ability_id": invocation["ability_id"],
+            "definition_digest": invocation["definition_digest"], "time_ms": current_timestamp()}
+        if write_file_atomic_beneath(req["evidence"], "audit/" + id + ".json", to_json(record), false) {
+            return {"ok": true, "event_id": id}
+        }
+        return {"ok": false}
+    }
+}
+
+func retain(req, canonical, succeeded) {
+    raw := to_json(canonical)
+    if len(raw) > 1048576 {return failure("canonical_evidence_unavailable", "Canonical evidence exceeded the retention limit.")}
+    canonical_digest := sha256(raw)
+    if write_file_atomic_beneath(req["evidence"], "canonical/" + canonical_digest + ".json", raw, false) == false {
+        return failure("canonical_evidence_unavailable", "Canonical evidence publication failed.")
+    }
+    summary := {}
+    if type(canonical["result"]) == "dict" && has_key(canonical["result"], "summary") &&
+        type(canonical["result"]["summary"]) == "dict" {
+        source := canonical["result"]["summary"]
+        for name in ["files_changed", "insertions", "deletions", "lines_added", "lines_removed", "total_checks",
+                    "failed_errors", "failed_warnings", "gate_passed", "passed", "failed", "skipped"] {
+            if has_key(source, name) && (type(source[name]) == "int" || type(source[name]) == "bool") {
+                summary[name] = source[name]
+            }
+        }
+    }
+    receipt := {"schema": "kujo.gemini.repository-review/v1", "workspace_id": req["workspace_id"],
+        "invocation_id": req["invocation"], "ability_id": req["id"], "ability_version": canonical["ability_version"],
+        "definition_digest": canonical["definition_digest"], "canonical_receipt_id": canonical["receipt_id"],
+        "canonical_receipt_sha256": canonical_digest, "status": canonical["status"],
+        "policy": canonical["policy_decision"]["outcome"], "duration_ms": canonical["duration_ms"],
+        "summary": summary, "source_revisions": req["pack"]["revisions"], "approval": "operator_bound_read_only",
+        "verification": "not_assessed"}
+    body := to_json(receipt)
+    id := sha256(body)
+    if write_file_atomic_beneath(req["state"], "receipts/" + req["workspace_id"] + "/" + id + ".json", body, false) {
+        if succeeded {return {"ok": true, "receipt_id": id, "receipt": receipt}}
+        return {"ok": false, "code": "canonical_review_failed", "message": "Canonical review failed. Inspect the receipt.",
+            "receipt_id": id, "receipt": receipt}
+    }
+    return failure("evidence_unavailable", "The review receipt could not be retained.")
+}
+
+func invoke(req) {
+    if standalone(req) == false {
+        return failure("checkout_config_denied", "The Git configuration or index is outside the standalone review profile.")
+    }
+    registry := create_repository_review_registry(req["pack"])
+    if registry["ok"] == false {return failure("registry_invalid", "Canonical Ability registry rejected the configuration.")}
+    for candidate in list_ability_definitions(registry["registry"], "sdk") {
+        definition := candidate["definition"]
+        if definition["id"] == req["id"] {
+            invocation := {"schema": "kujo.ability.invocation/v1", "invocation_id": req["invocation"],
+                "ability_id": req["id"], "ability_version": definition["version"], "definition_digest": candidate["digest"],
+                "input": {}, "surface": "sdk", "request_id": req["invocation"], "trace_id": req["invocation"],
+                "principal": {"type": "workload", "id": "kujo-gemini-cli", "tenant_id": "local", "claims": {}},
+                "idempotency_key": "", "approval": {}, "metadata": {}}
+            result := execute_ability(registry["registry"], invocation, {"policy": repository_review_policy, "audit": audit_writer(req)})
+            if has_key(result, "receipt") {return retain(req, result["receipt"], result["ok"])}
+            return failure("canonical_review_failed", "Canonical Ability returned no receipt.")
+        }
+    }
+    return failure("binding_unavailable", "No matching repository-review binding is available.")
+}
+
+try {
+    print(to_json(invoke(parse_json(read_stdin(32768)))))
+} except error {
+    print(to_json(failure("review_incomplete", "Canonical review or evidence publication could not be confirmed.")))
+}

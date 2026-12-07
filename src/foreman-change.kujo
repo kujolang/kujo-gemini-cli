@@ -1,0 +1,17 @@
+from git_review import standalone
+from src.engine import analyze_change
+
+func inspect(req) {
+    if !standalone(req) {
+        return {"ok": false, "code": "checkout_config_denied", "message": "This Git checkout is outside the standalone review profile."}
+    }
+    change := analyze_change(req["workspace"], req["base_ref"], req["head_ref"])
+    if !change["ok"] {return {"ok": false, "code": "foreman_unconfirmed", "message": "Foreman could not analyze the pinned revisions."}}
+    data := change["artifact"]["data"]
+    return {"ok": true, "files_changed": data["file_count"], "insertions": data["insertions"], "deletions": data["deletions"],
+        "diff_sha256": data["diff_sha256"], "base_ref": req["base_ref"], "head_ref": req["head_ref"]}
+}
+
+try {print(to_json(inspect(parse_json(read_stdin(32768)))))} except err {
+    print(to_json({"ok": false, "code": "foreman_unconfirmed", "message": "Foreman changed-file analysis did not complete."}))
+}

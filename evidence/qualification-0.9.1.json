@@ -1,0 +1,166 @@
+{
+  "schema": "kujo.gemini.qualification/v1",
+  "candidate": "0.9.1",
+  "code_revision": "daf4232ba55c54f81155759d08240f1d6b83b269",
+  "ubuntu_ci": {
+    "run_id": 46642871601,
+    "gemini_cli": "0.71.1",
+    "passed": 17,
+    "failed": 0,
+    "skipped": 4,
+    "exercised_real_cli_loopback_runledger": true,
+    "archive_sha256": "7c4a96c2a9529eb57d9a0e8147508302892db382ac6165da74bbda01531da8e0",
+    "downloaded_archive_checksum_verified": true,
+    "exercised_receipt_bound_session_restore": true,
+    "restore_refused_changed_authorization_before_inference": true
+  },
+  "release_gate": {
+    "shipcheck_source_revision": "7eedd9e02d8730d65e06e16f4984d909d23539bc",
+    "summary": {
+      "failed_errors": 0,
+      "gate_passed": 1,
+      "passed": 11,
+      "total_checks": 16,
+      "warnings": 5
+    },
+    "warning_ids": [
+      "ignore-files",
+      "format-command",
+      "ci-config",
+      "kennel-manifest",
+      "entry-point"
+    ],
+    "human_sign_off": false
+  },
+  "candidate_spec": {
+    "source_revision": "cd548f629dfdb59089217955dc0f4fa9ce9abf72",
+    "valid": true
+  },
+  "software_factory": {
+    "source_revision": "8c9d6bc2c4716893fdc91d6e14815cd9f7eba92d",
+    "prepared": {
+      "submission_id": "d75d70b0-8f6e-4866-ad76-eec10552501f",
+      "mission_sha256": "de239e199e6d46d4db724ead8bc94deada19094cbfd8f690bdf92f1de3126f87",
+      "pack_sha256": "f700cd0796f07c0e4ec1821294ccaff58ddb083ff51e109ddad8c6d1822d0e19"
+    },
+    "offline_doctor": {
+      "ok": true,
+      "checks": 38
+    },
+    "rootless_doctor": {
+      "ok": true,
+      "checks": 39,
+      "workcell": {
+        "imageId": "sha256:c62fa7844cd38dd67d18421162af5016b2973a48d6db0a119982b2bf4b661383",
+        "securityOptions": [
+          "name=seccomp,profile=builtin",
+          "name=rootless",
+          "name=cgroupns"
+        ]
+      }
+    },
+    "run_id": "factory-2026-12-01T11-51-55-676Z",
+    "observed_state": "running",
+    "separate_observer_controller_state": "uncertain-reconcile-manually",
+    "artifact_digest": {
+      "path": "artifacts/controller-provenance.json",
+      "sha256": "97f0b579bf28707efb694fc9c539bac0d5a570540b79f34a3e7c404f92e27b85"
+    },
+    "artifact_text_returned": false,
+    "duplicate_submission_code": "approval_required",
+    "first_mission": {
+      "terminal_state": "interrupted",
+      "native_cancellation_reason": "mission-timeout",
+      "observed_launcher_exit_before_timeout_fix": 2
+    },
+    "retry": {
+      "submission_id": "4c866188-7a89-4598-aa05-1f2394dd0696",
+      "run_id": "factory-2026-12-01T11-59-34-917Z",
+      "run_status": "failed",
+      "controller_state": "controller-failed",
+      "launcher_exit": 1,
+      "model": "qwen2.5-coder:1.5b-instruct",
+      "completed_model_calls": 6,
+      "input_tokens": 11252,
+      "output_tokens": 1588,
+      "failure_reason": "verification role permission rejection",
+      "failure_artifact": {
+        "path": "artifacts/failure-efd1aaa7-6818-4262-979e-a715ec929d47.json",
+        "sha256": "913c4c7ca4bdf6ad9d78a59e36ac83fe86b4ee7b4379f75a2b95ce254dd46fc2"
+      },
+      "deployment_authorized": false,
+      "portable_evidence": {
+        "ok": true,
+        "files": 209,
+        "manifest_sha256": "3e77726a47b63afe67fc327d586eb73198d51e509a63d2d2d0d10598f4bbe23c",
+        "execution_proof": "not-established-by-this-verifier",
+        "deployment_authorized": false
+      }
+    },
+    "routed_attempt": {
+      "submission_id": "ab0eb36d-1fc9-444e-8059-ff1d9765d384",
+      "run_id": "factory-2026-12-01T12-07-21-458Z",
+      "launcher_exit": 124,
+      "controller_state": "interrupted",
+      "interruption_reason": "mission-timeout",
+      "provider_routing_sha256": "9650a445c4d11faecc4ca8863bf68efa5b9bd0d93d24d8a5b6197a1c212097d9",
+      "completed_calls": [
+        {
+          "role": "chain.general-commander",
+          "model": "qwen2.5-coder:1.5b-instruct",
+          "provider": "ollama",
+          "usage": {
+            "input_tokens": 1673,
+            "output_tokens": 331
+          }
+        },
+        {
+          "role": "chain.systems-architect",
+          "model": "qwen2.5-coder:1.5b-instruct",
+          "provider": "ollama",
+          "usage": {
+            "input_tokens": 1563,
+            "output_tokens": 301
+          }
+        },
+        {
+          "role": "chain.frontend-developer",
+          "model": "qwen2.5-coder:1.5b-instruct",
+          "provider": "ollama",
+          "usage": {
+            "input_tokens": 1619,
+            "output_tokens": 177
+          }
+        },
+        {
+          "role": "chain.backend-developer",
+          "model": "qwen2.5-coder:1.5b-instruct",
+          "provider": "ollama",
+          "usage": {
+            "input_tokens": 1502,
+            "output_tokens": 276
+          }
+        },
+        {
+          "role": "chain.code-reviewer",
+          "model": "qwen2.5-coder:3b-instruct-q4_K_M",
+          "provider": "ollama",
+          "usage": {
+            "input_tokens": 2553,
+            "output_tokens": 258
+          }
+        }
+      ],
+      "unresolved_reservations": [
+        {
+          "role": "chain.backend-developer",
+          "model": "qwen2.5-coder:1.5b-instruct",
+          "provider": "ollama",
+          "status": "reserved"
+        }
+      ],
+      "cleanup_verified": false,
+      "deployment_authorized": false
+    }
+  }
+}

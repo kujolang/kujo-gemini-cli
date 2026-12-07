@@ -1,0 +1,41 @@
+from ollama import create_client, client_chat, client_show_model
+
+func blocked(code) {return {"ok": false, "code": code}}
+
+func loopback_transport(url, options) {
+    if url != "http://127.0.0.1:11434/api/show" && url != "http://127.0.0.1:11434/api/chat" {
+        return Err("Unsupported Ollama endpoint")
+    }
+    options["redirects"] := "none"
+    return http_request(url, options)
+}
+
+func run(req) {
+    client := create_client({"host": "http://127.0.0.1:11434", "timeout": 220.0, "transport": loopback_transport})
+    show := client_show_model(client, req["model"])
+    if !show["ok"] {return blocked("local_model_unavailable")}
+    metadata := show["data"]
+    if has_key(metadata, "remote_model") || has_key(metadata, "remote_host") {
+        return blocked("local_model_unavailable")
+    }
+    if metadata["details"]["format"] != "gguf" {return blocked("local_model_unavailable")}
+    reply := client_chat(client, {"model": req["model"], "stream": false, "format": "json",
+        "options": {"temperature": 0, "num_predict": 96, "num_ctx": 2048},
+        "messages": [{"role": "system", "content": req["instructions"] + "\nReturn one concise JSON object. You have no tools and may only propose findings."},
+            {"role": "user", "content": to_json(req["task"])}]})
+    if !reply["ok"] {return blocked("delegation_unconfirmed")}
+    data := reply["data"]
+    if data["model"] != req["model"] || !data["done"] {return blocked("delegation_unconfirmed")}
+    content := data["message"]["content"]
+    if byte_length(content) > 4000 {return blocked("delegation_output_limit")}
+    try {
+        output := parse_json(content)
+        if !json_schema_validate(output, req["output_schema"])["valid"] {return blocked("delegation_invalid_output")}
+        return {"ok": true, "output": output, "response_text": content,
+            "input_tokens": data["prompt_eval_count"], "output_tokens": data["eval_count"]}
+    } except error {return blocked("delegation_invalid_output")}
+}
+
+try {print(to_json(run(parse_json(read_stdin(32000)))))} except error {
+    print(to_json(blocked("delegation_unconfirmed")))
+}

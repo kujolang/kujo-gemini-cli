@@ -1,0 +1,47 @@
+name: Verify Kujo Gemini CLI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.12.1'
+      - name: Install pinned Kujo runtime
+        run: |
+          set -euo pipefail
+          asset=kujo-v1.10.0-linux-x64.tar.gz
+          mkdir "$RUNNER_TEMP/kujo"
+          cd "$RUNNER_TEMP/kujo"
+          curl --fail --silent --show-error --location --proto '=https' \
+            "https://github.com/kujolang/kujo/releases/download/v1.10.0/$asset" --output "$asset"
+          printf '%s  %s\n' a2ad3ebb599ef860281f3b30fa229586c2131b1cdd3bffba636ae8cb256b967a "$asset" | sha256sum -c
+          tar -xzf "$asset"
+          paths=()
+          mapfile -t paths < <(find . -type f -name kujo)
+          test "${#paths[@]}" -eq 1
+          printf '%s  %s\n' 9b5e06325724f0cb1a0c1b7ce6903c42def58712f3ce1926d34aa005ef2cc519 "${paths[0]}" | sha256sum -c
+          chmod +x "${paths[0]}"
+          dirname "$(realpath "${paths[0]}")" >> "$GITHUB_PATH"
+      - name: Install the pinned Gemini CLI fixture host
+        run: npm install --prefix "$RUNNER_TEMP/gemini" --no-audit --no-fund @google/gemini-cli@0.71.1
+      - name: Install pinned repository-review and Dispatch sources
+        run: bash scripts/review-cache.sh "$RUNNER_TEMP/kujo-review"
+      - name: Verify extension and real host with loopback fixtures
+        run: |
+          npm run check
+          KUJO_TEST_DISPATCH_CACHE="$RUNNER_TEMP/kujo-review" \
+            KUJO_TEST_REVIEW_CACHE="$RUNNER_TEMP/kujo-review" \
+            KUJO_TEST_GEMINI="$RUNNER_TEMP/gemini/node_modules/.bin/gemini" npm test

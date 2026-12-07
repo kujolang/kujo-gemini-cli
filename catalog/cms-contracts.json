@@ -1,0 +1,287 @@
+{
+  "kujo.cms.site.inspect": {
+    "route": "cms/site-info",
+    "version": "1.0.0",
+    "write": false,
+    "permission": "cms.read",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "required": [
+        "service",
+        "version",
+        "site_url",
+        "counts"
+      ],
+      "properties": {
+        "service": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "site_url": {
+          "type": "string"
+        },
+        "counts": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "kujo.cms.content.list": {
+    "route": "content/list",
+    "version": "1.0.0",
+    "write": false,
+    "permission": "cms.read",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "content_type": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        }
+      },
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "required": [
+        "items",
+        "count",
+        "limit"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "kujo.cms.seo.audit": {
+    "route": "seo/audit-summary",
+    "version": "1.0.0",
+    "write": false,
+    "permission": "cms.read",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        }
+      },
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "required": [
+        "summary",
+        "priority_items",
+        "limit"
+      ],
+      "properties": {
+        "summary": {
+          "type": "object"
+        },
+        "priority_items": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "kujo.cms.seo.update-entry": {
+    "route": "seo/update-entry",
+    "version": "1.0.0",
+    "write": true,
+    "permission": "cms.write",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "entry_id",
+        "changes"
+      ],
+      "properties": {
+        "entry_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "changes": {
+          "type": "object"
+        },
+        "confirmed": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "required": [
+        "ok",
+        "entry_id",
+        "seo"
+      ],
+      "properties": {
+        "ok": {
+          "type": "boolean",
+          "const": true
+        },
+        "entry_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seo": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "kujo.cms.seo.bulk-update": {
+    "route": "seo/bulk-update",
+    "version": "1.0.0",
+    "write": true,
+    "permission": "cms.write",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "entry_ids",
+        "changes"
+      ],
+      "properties": {
+        "entry_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "changes": {
+          "type": "object"
+        },
+        "confirmed": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "required": [
+        "updated_ids",
+        "updated_count",
+        "errors"
+      ],
+      "properties": {
+        "updated_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "updated_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "kujo.cms.integrations.inspect": {
+    "route": "ai/integration-status",
+    "version": "1.0.0",
+    "write": false,
+    "permission": "admin.settings",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "required": [
+        "connectors",
+        "configured_count",
+        "ability_count",
+        "mcp_tool_count",
+        "secrets_exposed"
+      ],
+      "properties": {
+        "connectors": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "configured_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ability_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mcp_tool_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "secrets_exposed": {
+          "type": "boolean",
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "stage": "fail",
+  "receipt_id": "65ce01281c830d52f4836bbe8dbe0ffdb9dd4dad5c0a894bd75b719426dbfca4",
+  "eval": {
+    "mode": "standard",
+    "reason": "assertion failed",
+    "verdict": "fail"
+  },
+  "shipcheck": {
+    "failed_errors": 0,
+    "gate_passed": 1,
+    "passed": 16,
+    "total_checks": 16,
+    "warnings": 0
+  }
+}

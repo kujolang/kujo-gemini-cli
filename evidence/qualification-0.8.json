@@ -1,0 +1,128 @@
+{
+  "schema": "kujo.gemini.qualification/v1",
+  "candidate": "0.8.0",
+  "offline_dispatch": {
+    "dispatch_run_id": "run-1796092621038-4620",
+    "status": "completed",
+    "workcell_run_id": "wc-330977ed1bbf4db2935b954793ab3ca4",
+    "verified_manifest_sha256": "b5c4e2863326abd9a1add24951b65b270b950b7fd04319e3ba53e8fe1210ad07",
+    "archive_sha256": "1fd44a35e1c3a25278c7192538c606f25464d60a56c6f8a2f46c15b98f525033"
+  },
+  "local_delegation": {
+    "agent_id": "chain.code-reviewer",
+    "agent_revision": "b45fb845ad3b8a7c757ebeef800a5bd13fd6d1d4",
+    "provider": "ollama",
+    "provider_revision": "5821d7baee785ac8c10cf07dae8f29dc43b846ab",
+    "model": "qwen2.5-coder:1.5b-instruct",
+    "input_tokens": 488,
+    "output_tokens": 8,
+    "receipt_sha256": "48c3f4d96a1c1faab2c73c8ffe6cf127d5bd33f732e8bb6dfdb0a976f5ecf2b8",
+    "response_sha256": "2c0a3602bf515980bd355b8f245dbca22616c01b13df68ff973297b8b331736f",
+    "replay_receipt_sha256": "48c3f4d96a1c1faab2c73c8ffe6cf127d5bd33f732e8bb6dfdb0a976f5ecf2b8",
+    "replay_live_inference": false
+  },
+  "software_factory": {
+    "preparation_id": "471e9b52-d520-4630-a719-63622cbe710f",
+    "mission_sha256": "0817bccfd5b3844a7dbf152c55182212a7ad7c3dfcaa43fdd2c571f41190f291",
+    "blocking_code": "factory_preflight_blocked",
+    "doctor_failed_checks": [
+      "dispatch",
+      "workcell",
+      "kujo-agents",
+      "kujo-skills",
+      "kujo-workflows",
+      "ollama",
+      "catalogs",
+      "spec",
+      "runledger",
+      "casefile",
+      "shipcheck",
+      "fence",
+      "concord",
+      "changebucket",
+      "patchbrief",
+      "kennel",
+      "scout",
+      "scent",
+      "redact",
+      "lens",
+      "ai-sdk",
+      "anthropic",
+      "gemini",
+      "ability",
+      "relay",
+      "packwrite",
+      "muzzle",
+      "rag",
+      "tribunal",
+      "watchdog",
+      "eval",
+      "disk"
+    ],
+    "submission_intent_created": false
+  },
+  "offline_dispatch_approval": {
+    "dispatch_run_id": "run-1796093097017-1892",
+    "status": "paused",
+    "code": "approval_required",
+    "terminal_exit": 3,
+    "workcell_run_id": "wc-da415addebab4db9a59f6ff835584244",
+    "verified_manifest_sha256": "9dd9e2aafb2bd6cb3fb73fe5494210bb8b29dec114e6c16122d85aa3a97626fc"
+  },
+  "canonical_collaboration_reference": {
+    "revision": "a59f681c61fc8e82e70707c5243a56247793e5bf",
+    "passed": 11,
+    "skipped": 3,
+    "native_gemini_enrollment": false
+  },
+  "cold_process_benchmark": {
+    "platform": "darwin",
+    "arch": "x64",
+    "kernel": "25.6.0",
+    "cpu": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "node": "v26.12.1",
+    "kujo": "1.10.0",
+    "samples_per_case": 9,
+    "empty_node": {
+      "p50_ms": 310.8,
+      "slowest_ms": 489.4
+    },
+    "doctor": {
+      "p50_ms": 420.3,
+      "slowest_ms": 705.2
+    },
+    "artifact_check": {
+      "p50_ms": 596.6,
+      "slowest_ms": 1360
+    },
+    "receipt_bytes": 787
+  },
+  "ubuntu_ci": {
+    "host_gemini_version": "0.71.1",
+    "run_id": 46563357050,
+    "commit": "bec28660ab3dd82a9f97168c9a0efb12021f6d34",
+    "passed": 16,
+    "skipped": 4,
+    "failed": 0,
+    "archive_sha256": "1aab1da4789be4added0be18c1bd6ee2b729f4107be28b04aec0b664c0311931",
+    "downloaded_archive_checksum_verified": true,
+    "archive_install_mcp_connected_on_macos": true
+  },
+  "candidate_spec": {
+    "source_revision": "cd548f629dfdb59089217955dc0f4fa9ce9abf72",
+    "valid": true
+  },
+  "native_local_cross_provider": {
+    "gemini_cli": "0.71.1",
+    "gemini_inference": "loopback_fixture",
+    "delegated_provider": "ollama",
+    "delegated_inference": "live_local",
+    "ollama_version": "0.40.19",
+    "model": "qwen2.5-coder:1.5b-instruct",
+    "passed": 1,
+    "failed": 0,
+    "fixture_duration_ms": 374968.197783,
+    "provider_observed_input_tokens": 489,
+    "provider_observed_output_tokens": 89
+  }
+}
