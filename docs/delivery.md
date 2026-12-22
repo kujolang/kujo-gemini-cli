@@ -6,7 +6,7 @@ Kujo Gemini CLI 0.9.2 ships as a standalone Gemini CLI extension. It binds all 4
 
 | Item | Delivered behavior |
 | --- | --- |
-| Host compatibility | Gemini CLI 0.71.1 and host Kujo 1.10.0. The 0.7.0 real-host fixture passed on Ubuntu x64 and macOS x64 with Node 26.12.1. Colima's AppArmor/seccomp Docker context qualified the isolated profile on macOS. Windows and other Gemini versions remain unqualified. |
+| Host compatibility | Gemini CLI 0.71.1 and host Kujo 1.11.0. The 0.7.0 real-host fixture passed on Ubuntu x64 and macOS x64 with Node 26.12.1. Colima's AppArmor/seccomp Docker context qualified the isolated profile on macOS. Windows and other Gemini versions remain unqualified. |
 | Extension surfaces | Root manifest, one stdio server, 16 tool schemas, 17 native slash commands, six native skills, extension-scoped context, optional SessionStart and SessionEnd hooks configured through Gemini settings. |
 | Ecosystem discovery | 48 cataloged operation IDs with 48 native bindings, including constrained operations and terminal-authorized writes. The catalog includes 85 agent contracts, four teams and 44 Workflow references. |
 | Execution | Local review and inline validation, terminal-approved Dispatch checksum plans, and Workcell-backed Foreman checks and repair, both SSG build modes, operator-selected offline Workcell commands, and canonical Dispatch fixture workflows. |

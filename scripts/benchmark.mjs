@@ -43,7 +43,7 @@ try {
   const evidence = await stat(join(home, '.kujo-gemini-cli', 'receipts', receipt.workspace_id, receipt_id + '.json'));
   console.log(JSON.stringify({
     platform: platform(), arch: arch(), kernel: release(), cpu: cpus()[0].model,
-    node: process.version, kujo: '1.10.0', samples_per_case: count,
+    node: process.version, kujo: '1.11.0', samples_per_case: count,
     empty_node: { p50_ms: baseline.p50_ms, slowest_ms: baseline.slowest_ms },
     doctor: { p50_ms: doctor.p50_ms, slowest_ms: doctor.slowest_ms },
     artifact_check: { p50_ms: verification.p50_ms, slowest_ms: verification.slowest_ms },

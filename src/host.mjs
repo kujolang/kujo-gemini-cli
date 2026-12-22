@@ -21,7 +21,7 @@ import { review, reviewIds, foremanChangeId, verifiedRuntime, pinnedRuntimeIdent
 const extension = dirname(dirname(fileURLToPath(import.meta.url)));
 const { version } = JSON.parse(await readFile(join(extension, 'gemini-extension.json'), 'utf8'));
 const checkId = 'kujo.gemini.artifact.verify';
-const requiredRuntime = '1.10.0';
+const requiredRuntime = '1.11.0';
 const protocols = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const sha = value => createHash('sha256').update(value).digest('hex');
 const fail = (code, message) => ({ ok: false, code, message });
@@ -223,11 +223,11 @@ function child(file, args, options) {
 
 async function runtime(context, signal) {
   const path = await executable('kujo', context.workspace);
-  if (!path) return fail('runtime_missing', 'Install Kujo 1.10.0 from the official Kujolang release and put it on PATH.');
+  if (!path) return fail('runtime_missing', 'Install Kujo 1.11.0 from the official Kujolang release and put it on PATH.');
   const probe = await child(path, ['--version'], { cwd: extension, timeout: 3000, limit: 1024, signal });
   if (probe.reason === 'timeout' || probe.reason === 'cancelled') return fail(probe.reason, 'Kujo did not complete its version probe.');
   if (probe.code !== 0 || probe.stdout.trim() !== 'kujo ' + requiredRuntime) {
-    return fail('runtime_incompatible', 'Kujo 1.10.0 is required. Check kujo --version in the terminal used to start Gemini CLI.');
+    return fail('runtime_incompatible', 'Kujo 1.11.0 is required. Check kujo --version in the terminal used to start Gemini CLI.');
   }
   return { ok: true, path };
 }

@@ -11,7 +11,7 @@ Version 0.9.2 passed native host tests on macOS with Gemini CLI 0.71.1 and scrip
 
 ## Install and check
 
-Use Node.js **22 or later**, Gemini CLI **0.71.1**, and [Kujo **1.10.0**](https://github.com/kujolang/kujo/releases/tag/v1.10.0). Put all three on your `PATH`. Kujo requires no account.
+Use Node.js **22 or later**, Gemini CLI **0.71.1**, and [Kujo **1.11.0**](https://github.com/kujolang/kujo/releases/tag/v1.11.0). Put all three on your `PATH`. Kujo requires no account.
 
 Download the [archive](https://github.com/kujolang/kujo-gemini-cli/releases/download/v0.9.2/kujo-gemini-cli-0.9.2.tar.gz) and [SHA256SUMS](https://github.com/kujolang/kujo-gemini-cli/releases/download/v0.9.2/SHA256SUMS) into the same directory. Verify the archive before installing it.
 
