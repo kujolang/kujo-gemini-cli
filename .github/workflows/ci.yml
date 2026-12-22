@@ -22,17 +22,17 @@ jobs:
       - name: Install pinned Kujo runtime
         run: |
           set -euo pipefail
-          asset=kujo-v1.10.0-linux-x64.tar.gz
+          asset=kujo-v1.11.0-linux-x64.tar.gz
           mkdir "$RUNNER_TEMP/kujo"
           cd "$RUNNER_TEMP/kujo"
           curl --fail --silent --show-error --location --proto '=https' \
-            "https://github.com/kujolang/kujo/releases/download/v1.10.0/$asset" --output "$asset"
-          printf '%s  %s\n' a2ad3ebb599ef860281f3b30fa229586c2131b1cdd3bffba636ae8cb256b967a "$asset" | sha256sum -c
+            "https://github.com/kujolang/kujo/releases/download/v1.11.0/$asset" --output "$asset"
+          printf '%s  %s\n' f9d517b45cfcfb97248002f9564f69300898079f5d79149c9dd31d06827dd3d4 "$asset" | sha256sum -c
           tar -xzf "$asset"
           paths=()
           mapfile -t paths < <(find . -type f -name kujo)
           test "${#paths[@]}" -eq 1
-          printf '%s  %s\n' 9b5e06325724f0cb1a0c1b7ce6903c42def58712f3ce1926d34aa005ef2cc519 "${paths[0]}" | sha256sum -c
+          printf '%s  %s\n' 13ffe52404c73c9fd5ca6e679e25c65f18eb431b51715914172a4d0fad2fc255 "${paths[0]}" | sha256sum -c
           chmod +x "${paths[0]}"
           dirname "$(realpath "${paths[0]}")" >> "$GITHUB_PATH"
       - name: Install the pinned Gemini CLI fixture host
