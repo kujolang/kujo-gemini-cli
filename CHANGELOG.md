@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.3 - 2026-12-23
+
+- Pin Kujo 1.11.0 and verify the Linux binary in CI. Target Gemini CLI 0.71.1. Live model calls are outside this release check.
+
 ## 0.9.2
 
 - Verify pinned Kujo source trees with bounded concurrent reads and cancellation.

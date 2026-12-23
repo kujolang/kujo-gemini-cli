@@ -1,6 +1,6 @@
 # Kujo for Gemini CLI
 
-[![Version](https://img.shields.io/badge/version-0.9.2-black)](https://github.com/kujolang/kujo-gemini-cli/releases/tag/v0.9.2)
+[![Version](https://img.shields.io/badge/version-0.9.3-black)](https://github.com/kujolang/kujo-gemini-cli/releases/tag/v0.9.3)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 [![built with Kujo](https://img.shields.io/badge/built%20with-Kujo-white.svg)](https://github.com/kujolang/kujo)
 [![Gemini CLI](https://img.shields.io/badge/Gemini%20CLI-0.71.1-black)](docs/delivery.md)
@@ -13,12 +13,12 @@ Version 0.9.2 passed native host tests on macOS with Gemini CLI 0.71.1 and scrip
 
 Use Node.js **22 or later**, Gemini CLI **0.71.1**, and [Kujo **1.11.0**](https://github.com/kujolang/kujo/releases/tag/v1.11.0). Put all three on your `PATH`. Kujo requires no account.
 
-Download the [archive](https://github.com/kujolang/kujo-gemini-cli/releases/download/v0.9.2/kujo-gemini-cli-0.9.2.tar.gz) and [SHA256SUMS](https://github.com/kujolang/kujo-gemini-cli/releases/download/v0.9.2/SHA256SUMS) into the same directory. Verify the archive before installing it.
+Download the [archive](https://github.com/kujolang/kujo-gemini-cli/releases/download/v0.9.3/kujo-gemini-cli-0.9.3.tar.gz) and [SHA256SUMS](https://github.com/kujolang/kujo-gemini-cli/releases/download/v0.9.3/SHA256SUMS) into the same directory. Verify the archive before installing it.
 
 ```sh
 shasum -a 256 -c SHA256SUMS &&
 mkdir kujo-gemini-cli &&
-tar -xzf kujo-gemini-cli-0.9.2.tar.gz -C kujo-gemini-cli &&
+tar -xzf kujo-gemini-cli-0.9.3.tar.gz -C kujo-gemini-cli &&
 gemini extensions install "$PWD/kujo-gemini-cli"
 ```
 

@@ -1,7 +1,7 @@
 {
   "name": "kujo-gemini-cli",
   "id": "8ddb460a-e915-42d6-b5fe-27c6804bfc97",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "status": "draft",
   "priority": "high",
   "background": "Gemini CLI can discover Kujo's reference inventory and operators can gate on independent local verification.",
